@@ -11,10 +11,9 @@ The application is being built incrementally.
 - Adding products, editing product details, restocking, and activating/deactivating products
 - Adding, updating, viewing, removing, and clearing cart items
 - Completing simulated cash sales, calculating change, updating stock, and saving receipts
+- Viewing saved sales history and receipt details
 
-### Planned
-
-- Viewing saved sales history
+The core POS workflow is implemented. Final verification and project documentation remain.
 
 ## Requirements
 

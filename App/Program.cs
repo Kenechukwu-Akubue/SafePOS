@@ -35,6 +35,7 @@ while (true)
     Console.WriteLine("7. Remove cart item");
     Console.WriteLine("8. Clear cart");
     Console.WriteLine("9. Checkout");
+    Console.WriteLine("10. View sales history");
     Console.WriteLine("0. Exit");
     Console.Write("Choose an option: ");
 
@@ -68,13 +69,16 @@ while (true)
         case "9":
             Checkout(cart, products, posService);
             break;
+        case "10":
+            ViewSalesHistory(salesRepository);
+            break;
         case "0":
             Console.WriteLine("Goodbye.");
             return;
         case null:
             return;
         default:
-            Console.WriteLine("Invalid choice. Enter a number from 0 to 8.");
+            Console.WriteLine("Invalid choice. Enter a number from 0 to 10.");
             break;
     }
 }
@@ -234,6 +238,55 @@ static void DisplayReceipt(Sale sale)
     Console.WriteLine($"Total: ₦{sale.Total.ToString("N2", CultureInfo.InvariantCulture)}");
     Console.WriteLine($"Paid:  ₦{sale.AmountPaid.ToString("N2", CultureInfo.InvariantCulture)}");
     Console.WriteLine($"Change: ₦{sale.Change.ToString("N2", CultureInfo.InvariantCulture)}");
+}
+
+static void ViewSalesHistory(SalesRepository repository)
+{
+    IReadOnlyList<Sale> sales;
+    try
+    {
+        sales = repository.LoadAll()
+            .OrderByDescending(sale => sale.CreatedAt)
+            .ToArray();
+    }
+    catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException)
+    {
+        Console.WriteLine($"Could not load sales history: {exception.Message}");
+        return;
+    }
+
+    Console.WriteLine();
+    Console.WriteLine("Sales history");
+    if (sales.Count == 0)
+    {
+        Console.WriteLine("No completed sales have been recorded.");
+        return;
+    }
+
+    Console.WriteLine($"{"Sale ID",-52} {"Date and time",-19} {"Total",15}");
+    Console.WriteLine(new string('-', 89));
+    foreach (var sale in sales)
+    {
+        var total = $"₦{sale.Total.ToString("N2", CultureInfo.InvariantCulture)}";
+        var date = sale.CreatedAt.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        Console.WriteLine($"{sale.SaleId,-52} {date,-19} {total,15}");
+    }
+
+    Console.Write("Enter a sale ID to view details, or B to go back: ");
+    var selectedId = Console.ReadLine()?.Trim();
+    if (string.IsNullOrWhiteSpace(selectedId) || selectedId.Equals("B", StringComparison.OrdinalIgnoreCase))
+    {
+        return;
+    }
+
+    var selectedSale = sales.FirstOrDefault(sale => sale.SaleId.Equals(selectedId, StringComparison.OrdinalIgnoreCase));
+    if (selectedSale is null)
+    {
+        Console.WriteLine("Sale ID not found.");
+        return;
+    }
+
+    DisplayReceipt(selectedSale);
 }
 
 static void ChangeCartQuantity(ShoppingCart cart)
