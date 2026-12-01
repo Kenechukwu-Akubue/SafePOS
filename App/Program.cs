@@ -5,6 +5,7 @@ using SafePOS.Domain;
 using SafePOS.Services;
 
 Console.OutputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+const int menuWidth = 48;
 
 var productRepository = new ProductRepository(FindCataloguePath());
 var salesRepository = new SalesRepository(FindDataPath("sales.json"));
@@ -21,11 +22,10 @@ catch (Exception exception) when (exception is IOException or InvalidDataExcepti
     return;
 }
 
-Console.WriteLine("SafePOS");
-
 while (true)
 {
     Console.WriteLine();
+    PrintFramedHeading("SafePOS", '=', menuWidth);
     Console.WriteLine("1. View products");
     Console.WriteLine("2. Search products");
     Console.WriteLine("3. Manage products");
@@ -37,7 +37,7 @@ while (true)
     Console.WriteLine("9. Checkout");
     Console.WriteLine("10. View sales history");
     Console.WriteLine("0. Exit");
-    Console.Write("Choose an option: ");
+    PrintMenuPrompt(menuWidth);
 
     switch (Console.ReadLine()?.Trim())
     {
@@ -97,6 +97,21 @@ static string FindDataPath(string fileName)
     }
 
     return Path.Combine(AppContext.BaseDirectory, "data", fileName);
+}
+
+static void PrintFramedHeading(string title, char topBorder, int width, char? bottomBorder = null)
+{
+    var leftPadding = Math.Max(0, (width - title.Length) / 2);
+    var rightPadding = Math.Max(0, width - title.Length - leftPadding);
+    Console.WriteLine(new string(topBorder, width));
+    Console.WriteLine($"{new string(' ', leftPadding)}{title}{new string(' ', rightPadding)}");
+    Console.WriteLine(new string(bottomBorder ?? topBorder, width));
+}
+
+static void PrintMenuPrompt(int width)
+{
+    Console.WriteLine(new string('-', width));
+    Console.Write("Choose Option: ");
 }
 
 static void DisplayProducts(IEnumerable<Product> productList, bool includeInactive = false)
@@ -355,14 +370,14 @@ static void ManageProducts(List<Product> products, ProductRepository repository)
     while (true)
     {
         Console.WriteLine();
-        Console.WriteLine("Manage products");
+        PrintFramedHeading("Manage Products", '=', 48, '-');
         Console.WriteLine("1. Add product");
         Console.WriteLine("2. Edit product details");
         Console.WriteLine("3. Restock product");
         Console.WriteLine("4. Activate/deactivate product");
         Console.WriteLine("5. View all products");
         Console.WriteLine("0. Return to main menu");
-        Console.Write("Choose an option: ");
+        PrintMenuPrompt(48);
 
         switch (Console.ReadLine()?.Trim())
         {
