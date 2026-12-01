@@ -6,6 +6,7 @@ using SafePOS.Domain;
 Console.OutputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 
 var productRepository = new ProductRepository(FindCataloguePath());
+var cart = new ShoppingCart();
 List<Product> products;
 try
 {
@@ -25,6 +26,11 @@ while (true)
     Console.WriteLine("1. View products");
     Console.WriteLine("2. Search products");
     Console.WriteLine("3. Manage products");
+    Console.WriteLine("4. Add product to cart");
+    Console.WriteLine("5. View cart");
+    Console.WriteLine("6. Change cart quantity");
+    Console.WriteLine("7. Remove cart item");
+    Console.WriteLine("8. Clear cart");
     Console.WriteLine("0. Exit");
     Console.Write("Choose an option: ");
 
@@ -39,13 +45,29 @@ while (true)
         case "3":
             ManageProducts(products, productRepository);
             break;
+        case "4":
+            AddToCart(products, cart);
+            break;
+        case "5":
+            DisplayCart(cart);
+            break;
+        case "6":
+            ChangeCartQuantity(cart);
+            break;
+        case "7":
+            RemoveCartItem(cart);
+            break;
+        case "8":
+            cart.Clear();
+            Console.WriteLine("Cart cleared.");
+            break;
         case "0":
             Console.WriteLine("Goodbye.");
             return;
         case null:
             return;
         default:
-            Console.WriteLine("Invalid choice. Enter 1, 2, 3, or 0.");
+            Console.WriteLine("Invalid choice. Enter a number from 0 to 8.");
             break;
     }
 }
@@ -86,6 +108,102 @@ static void DisplayProducts(IEnumerable<Product> productList, bool includeInacti
         var status = product.IsActive ? "Active" : "Inactive";
         Console.WriteLine($"{product.ProductId,-5} {name,-20} {price,15}   {product.StockQuantity,6}  {status}");
     }
+}
+
+static void AddToCart(IEnumerable<Product> products, ShoppingCart cart)
+{
+    DisplayProducts(products.Where(product => product.IsActive));
+    var productId = ReadInt("Product ID to add: ", minimum: 1);
+    if (productId is null) return;
+
+    var product = products.FirstOrDefault(item => item.ProductId == productId.Value && item.IsActive);
+    if (product is null)
+    {
+        Console.WriteLine("Active product not found.");
+        return;
+    }
+
+    var quantity = ReadInt("Quantity: ", minimum: 1);
+    if (quantity is null) return;
+
+    try
+    {
+        cart.Add(product, quantity.Value);
+        Console.WriteLine($"Added {quantity.Value} x {product.Name} to the cart.");
+    }
+    catch (Exception exception) when (exception is InvalidOperationException or OverflowException)
+    {
+        Console.WriteLine(exception.Message);
+    }
+}
+
+static void DisplayCart(ShoppingCart cart)
+{
+    Console.WriteLine();
+    Console.WriteLine("Shopping cart");
+    if (cart.IsEmpty)
+    {
+        Console.WriteLine("The cart is empty.");
+        return;
+    }
+
+    Console.WriteLine($"{"ID",-5} {"Product",-20} {"Unit price",15} {"Qty",5} {"Line total",15}");
+    Console.WriteLine(new string('-', 65));
+    foreach (var item in cart.Items)
+    {
+        var name = item.Product.Name.Length <= 20
+            ? item.Product.Name
+            : string.Concat(item.Product.Name.AsSpan(0, 17), "...");
+        var unitPrice = $"₦{item.Product.UnitPrice.ToString("N2", CultureInfo.InvariantCulture)}";
+        var lineTotal = $"₦{item.LineTotal.ToString("N2", CultureInfo.InvariantCulture)}";
+        Console.WriteLine($"{item.Product.ProductId,-5} {name,-20} {unitPrice,15} {item.Quantity,5} {lineTotal,15}");
+    }
+
+    Console.WriteLine(new string('-', 65));
+    Console.WriteLine($"Total: ₦{cart.Total.ToString("N2", CultureInfo.InvariantCulture)}");
+}
+
+static void ChangeCartQuantity(ShoppingCart cart)
+{
+    if (cart.IsEmpty)
+    {
+        Console.WriteLine("The cart is empty.");
+        return;
+    }
+
+    DisplayCart(cart);
+    var productId = ReadInt("Product ID to update: ", minimum: 1);
+    if (productId is null) return;
+    var quantity = ReadInt("New quantity: ", minimum: 1);
+    if (quantity is null) return;
+
+    try
+    {
+        cart.SetQuantity(productId.Value, quantity.Value);
+        Console.WriteLine("Cart quantity updated.");
+        DisplayCart(cart);
+    }
+    catch (Exception exception) when (exception is InvalidOperationException or KeyNotFoundException)
+    {
+        Console.WriteLine(exception.Message);
+    }
+}
+
+static void RemoveCartItem(ShoppingCart cart)
+{
+    if (cart.IsEmpty)
+    {
+        Console.WriteLine("The cart is empty.");
+        return;
+    }
+
+    DisplayCart(cart);
+    var productId = ReadInt("Product ID to remove: ", minimum: 1);
+    if (productId is null) return;
+
+    Console.WriteLine(cart.Remove(productId.Value)
+        ? "Cart item removed."
+        : "That product is not in the cart.");
 }
 
 static void SearchProducts(IEnumerable<Product> products)
