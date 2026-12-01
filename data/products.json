@@ -3,14 +3,14 @@
     "ProductId": 1001,
     "Name": "Bread",
     "UnitPrice": 1200.00,
-    "StockQuantity": 20,
+    "StockQuantity": 18,
     "IsActive": true
   },
   {
     "ProductId": 1002,
     "Name": "Milk",
     "UnitPrice": 2500.00,
-    "StockQuantity": 15,
+    "StockQuantity": 14,
     "IsActive": true
   },
   {

@@ -9,14 +9,12 @@ The application is being built incrementally.
 
 - Viewing and searching active products
 - Adding products, editing product details, restocking, and activating/deactivating products
+- Adding, updating, viewing, removing, and clearing cart items
+- Completing simulated cash sales, calculating change, updating stock, and saving receipts
 
 ### Planned
 
-- Managing a shopping cart
-- Calculating totals
-- Processing simulated cash payments and calculating change
-- Generating receipts
-- Saving completed sales and viewing sales history
+- Viewing saved sales history
 
 ## Requirements
 

@@ -2,10 +2,13 @@ using System.Globalization;
 using System.Text;
 using SafePOS.Data;
 using SafePOS.Domain;
+using SafePOS.Services;
 
 Console.OutputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 
 var productRepository = new ProductRepository(FindCataloguePath());
+var salesRepository = new SalesRepository(FindDataPath("sales.json"));
+var posService = new PosService(productRepository, salesRepository);
 var cart = new ShoppingCart();
 List<Product> products;
 try
@@ -31,6 +34,7 @@ while (true)
     Console.WriteLine("6. Change cart quantity");
     Console.WriteLine("7. Remove cart item");
     Console.WriteLine("8. Clear cart");
+    Console.WriteLine("9. Checkout");
     Console.WriteLine("0. Exit");
     Console.Write("Choose an option: ");
 
@@ -61,6 +65,9 @@ while (true)
             cart.Clear();
             Console.WriteLine("Cart cleared.");
             break;
+        case "9":
+            Checkout(cart, products, posService);
+            break;
         case "0":
             Console.WriteLine("Goodbye.");
             return;
@@ -74,13 +81,18 @@ while (true)
 
 static string FindCataloguePath()
 {
-    var workingDirectoryPath = Path.Combine(Directory.GetCurrentDirectory(), "data", "products.json");
-    if (File.Exists(workingDirectoryPath))
+    return FindDataPath("products.json");
+}
+
+static string FindDataPath(string fileName)
+{
+    var workingDirectoryPath = Path.Combine(Directory.GetCurrentDirectory(), "data", fileName);
+    if (File.Exists(workingDirectoryPath) || fileName == "sales.json")
     {
         return workingDirectoryPath;
     }
 
-    return Path.Combine(AppContext.BaseDirectory, "data", "products.json");
+    return Path.Combine(AppContext.BaseDirectory, "data", fileName);
 }
 
 static void DisplayProducts(IEnumerable<Product> productList, bool includeInactive = false)
@@ -161,6 +173,67 @@ static void DisplayCart(ShoppingCart cart)
 
     Console.WriteLine(new string('-', 65));
     Console.WriteLine($"Total: ₦{cart.Total.ToString("N2", CultureInfo.InvariantCulture)}");
+}
+
+static void Checkout(ShoppingCart cart, List<Product> products, PosService posService)
+{
+    if (cart.IsEmpty)
+    {
+        Console.WriteLine("The cart is empty.");
+        return;
+    }
+
+    DisplayCart(cart);
+    while (true)
+    {
+        Console.Write("Cash received (or C to cancel): ");
+        var input = Console.ReadLine()?.Trim();
+        if (input is null || input.Equals("C", StringComparison.OrdinalIgnoreCase))
+        {
+            Console.WriteLine("Checkout cancelled. The cart and stock are unchanged.");
+            return;
+        }
+
+        if (!decimal.TryParse(input, NumberStyles.Number, CultureInfo.InvariantCulture, out var amountPaid) || amountPaid < 0)
+        {
+            Console.WriteLine("Enter a valid non-negative amount, or C to cancel.");
+            continue;
+        }
+
+        if (amountPaid < cart.Total)
+        {
+            Console.WriteLine($"Insufficient payment. Amount due: ₦{cart.Total.ToString("N2", CultureInfo.InvariantCulture)}");
+            continue;
+        }
+
+        try
+        {
+            var sale = posService.Checkout(cart, products, amountPaid);
+            DisplayReceipt(sale);
+        }
+        catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException or AggregateException)
+        {
+            Console.WriteLine($"Checkout could not be completed: {exception.Message}");
+        }
+
+        return;
+    }
+}
+
+static void DisplayReceipt(Sale sale)
+{
+    Console.WriteLine();
+    Console.WriteLine("Sale completed");
+    Console.WriteLine($"Receipt: {sale.SaleId}");
+    Console.WriteLine($"Date: {sale.CreatedAt:yyyy-MM-dd HH:mm:ss}");
+    foreach (var line in sale.Lines)
+    {
+        Console.WriteLine($"{line.ProductName} x {line.Quantity}  ₦{line.LineTotal.ToString("N2", CultureInfo.InvariantCulture)}");
+    }
+
+    Console.WriteLine($"Total: ₦{sale.Total.ToString("N2", CultureInfo.InvariantCulture)}");
+    Console.WriteLine($"Paid:  ₦{sale.AmountPaid.ToString("N2", CultureInfo.InvariantCulture)}");
+    Console.WriteLine($"Change: ₦{sale.Change.ToString("N2", CultureInfo.InvariantCulture)}");
 }
 
 static void ChangeCartQuantity(ShoppingCart cart)
