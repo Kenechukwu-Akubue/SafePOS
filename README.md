@@ -19,6 +19,14 @@ The core POS workflow is implemented. Final verification and project documentati
 
 - .NET 9 SDK
 
+## Build
+
+From the repository root, compile the application with:
+
+```powershell
+dotnet build App/SafePOS.csproj
+```
+
 ## Run
 
 From the repository root:
