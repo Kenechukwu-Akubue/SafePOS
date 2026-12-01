@@ -9,7 +9,7 @@
 
 # Runtime sales data
 /data/sales.json
-/data/sales.json.tmp
+/data/*.tmp
 
 # Logs
 *.log

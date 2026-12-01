@@ -1,32 +1,44 @@
 [
   {
-    "productId": 1001,
-    "name": "Bread",
-    "unitPrice": 1200.00,
-    "stockQuantity": 20
+    "ProductId": 1001,
+    "Name": "Bread",
+    "UnitPrice": 1200.00,
+    "StockQuantity": 20,
+    "IsActive": true
   },
   {
-    "productId": 1002,
-    "name": "Milk",
-    "unitPrice": 2500.00,
-    "stockQuantity": 15
+    "ProductId": 1002,
+    "Name": "Milk",
+    "UnitPrice": 2500.00,
+    "StockQuantity": 15,
+    "IsActive": true
   },
   {
-    "productId": 1003,
-    "name": "Eggs",
-    "unitPrice": 4000.00,
-    "stockQuantity": 12
+    "ProductId": 1003,
+    "Name": "Eggs",
+    "UnitPrice": 4000.00,
+    "StockQuantity": 12,
+    "IsActive": true
   },
   {
-    "productId": 1004,
-    "name": "Rice 1kg",
-    "unitPrice": 1800.00,
-    "stockQuantity": 25
+    "ProductId": 1004,
+    "Name": "Rice 1kg",
+    "UnitPrice": 1800.00,
+    "StockQuantity": 25,
+    "IsActive": true
   },
   {
-    "productId": 1005,
-    "name": "Soap",
-    "unitPrice": 900.00,
-    "stockQuantity": 30
+    "ProductId": 1005,
+    "Name": "Soap",
+    "UnitPrice": 900.00,
+    "StockQuantity": 30,
+    "IsActive": true
+  },
+  {
+    "ProductId": 1006,
+    "Name": "Sardine",
+    "UnitPrice": 1450,
+    "StockQuantity": 33,
+    "IsActive": true
   }
 ]

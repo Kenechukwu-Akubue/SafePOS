@@ -3,10 +3,15 @@
 
 ## Status
 
-The project scaffold is in place. The application will be built incrementally, with planned features including:
+The application is being built incrementally.
 
-- Viewing and searching products
-- Managing products and stock
+### Available now
+
+- Viewing and searching active products
+- Adding products, editing product details, restocking, and activating/deactivating products
+
+### Planned
+
 - Managing a shopping cart
 - Calculating totals
 - Processing simulated cash payments and calculating change

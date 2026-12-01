@@ -2,7 +2,7 @@ namespace SafePOS.Domain;
 
 public sealed class Product
 {
-    public Product(int productId, string name, decimal unitPrice, int stockQuantity)
+    public Product(int productId, string name, decimal unitPrice, int stockQuantity, bool isActive = true)
     {
         if (productId <= 0)
         {
@@ -12,6 +12,7 @@ public sealed class Product
         ProductId = productId;
         UpdateDetails(name, unitPrice);
         SetStock(stockQuantity);
+        IsActive = isActive;
     }
 
     public int ProductId { get; }
@@ -21,6 +22,8 @@ public sealed class Product
     public decimal UnitPrice { get; private set; }
 
     public int StockQuantity { get; private set; }
+
+    public bool IsActive { get; private set; }
 
     public void UpdateDetails(string name, decimal unitPrice)
     {
@@ -71,5 +74,10 @@ public sealed class Product
         }
 
         StockQuantity = quantity;
+    }
+
+    public void SetActive(bool isActive)
+    {
+        IsActive = isActive;
     }
 }

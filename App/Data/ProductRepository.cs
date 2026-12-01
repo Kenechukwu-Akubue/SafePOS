@@ -7,7 +7,8 @@ public sealed class ProductRepository
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
-        PropertyNameCaseInsensitive = true
+        PropertyNameCaseInsensitive = true,
+        WriteIndented = true
     };
 
     private readonly string _filePath;
@@ -56,5 +57,27 @@ public sealed class ProductRepository
         }
 
         return products.OrderBy(product => product.ProductId).ToArray();
+    }
+
+    public void SaveAll(IEnumerable<Product> products)
+    {
+        ArgumentNullException.ThrowIfNull(products);
+
+        var productList = products.OrderBy(product => product.ProductId).ToList();
+        if (productList.Select(product => product.ProductId).Distinct().Count() != productList.Count)
+        {
+            throw new InvalidDataException("The product catalogue contains duplicate product IDs.");
+        }
+
+        var directory = Path.GetDirectoryName(_filePath);
+        if (!string.IsNullOrEmpty(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        var temporaryPath = $"{_filePath}.tmp";
+        var json = JsonSerializer.Serialize(productList, JsonOptions);
+        File.WriteAllText(temporaryPath, json);
+        File.Move(temporaryPath, _filePath, overwrite: true);
     }
 }
