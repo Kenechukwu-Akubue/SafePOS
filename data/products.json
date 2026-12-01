@@ -1,0 +1,32 @@
+[
+  {
+    "productId": 1001,
+    "name": "Bread",
+    "unitPrice": 1200.00,
+    "stockQuantity": 20
+  },
+  {
+    "productId": 1002,
+    "name": "Milk",
+    "unitPrice": 2500.00,
+    "stockQuantity": 15
+  },
+  {
+    "productId": 1003,
+    "name": "Eggs",
+    "unitPrice": 4000.00,
+    "stockQuantity": 12
+  },
+  {
+    "productId": 1004,
+    "name": "Rice 1kg",
+    "unitPrice": 1800.00,
+    "stockQuantity": 25
+  },
+  {
+    "productId": 1005,
+    "name": "Soap",
+    "unitPrice": 900.00,
+    "stockQuantity": 30
+  }
+]

@@ -5,4 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+  <ItemGroup>
+    <Content Include="../data/products.json" Link="data/products.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
