@@ -21,7 +21,7 @@ catch (Exception exception) when (exception is IOException or InvalidDataExcepti
     return;
 }
 
-Console.WriteLine("SafePOS - Group 6 Point of Sale");
+Console.WriteLine("SafePOS");
 
 while (true)
 {
