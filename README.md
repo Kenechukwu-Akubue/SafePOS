@@ -1,19 +1,18 @@
 # SafePOS
 
+SafePOS is a .NET 9 command-line point-of-sale prototype for a small retail shop. It stores the product catalogue and completed sales in local JSON files.
 
-## Status
+## Features
 
-The application is being built incrementally.
+- View and search active products
+- Add products, edit product details, restock, and activate or deactivate products
+- Add, update, view, remove, and clear cart items
+- Complete simulated cash sales, calculate change, update stock, and display receipts
+- View saved sales history and sale details
 
-### Available now
+## Project status
 
-- Viewing and searching active products
-- Adding products, editing product details, restocking, and activating/deactivating products
-- Adding, updating, viewing, removing, and clearing cart items
-- Completing simulated cash sales, calculating change, updating stock, and saving receipts
-- Viewing saved sales history and receipt details
-
-The core POS workflow is implemented. Final verification and project documentation remain.
+The core POS workflow is implemented. The project report records 16 passing test cases and identifies behaviors that still need dedicated verification, including stock reduction, persistence after restarting, product activation and deactivation, checkout cancellation, and saved sale details.
 
 ## Requirements
 
@@ -21,7 +20,7 @@ The core POS workflow is implemented. Final verification and project documentati
 
 ## Build
 
-From the repository root, compile the application with:
+From the repository root:
 
 ```powershell
 dotnet build App/SafePOS.csproj
@@ -37,4 +36,6 @@ dotnet run --project App/SafePOS.csproj
 
 ## Data
 
-The application will use local JSON files for the product catalogue and sales history. Sample product data will be committed to the repository. Generated sales history is local runtime data and should not be committed.
+- `data/products.json` contains the sample product catalogue.
+- `data/sales.json` is created after the first successful sale.
+- Generated sales history is local runtime data and should not be committed.
